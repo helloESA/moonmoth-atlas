@@ -20,7 +20,7 @@ const store = {
 const save = Object.assign({ done: {}, best: 0, muted: false }, store.read());
 
 const G = {
-  mode: 'menu', plateIndex: 0, selectedPlate: 0, menuChapter: 'all', difficulty: 'standard',
+  mode: 'title', plateIndex: 0, selectedPlate: 0, menuChapter: 'all', difficulty: 'standard',
   found: new Set(), stamps: new Set(), stampBonusGiven: false,
   timeLeft: 150, hints: 3, score: 0, streak: 0, misses: 0,
   hintUntil: 0, hintDiff: -1, folding: false, paused: false,
@@ -374,6 +374,15 @@ for (const btn of $('difficulty').querySelectorAll('button')) {
     tone(740, 0.1, 'sine', 0.07);
   });
 }
+function openAtlas() {
+  $('title-screen').classList.add('hidden');
+  tone(880, 0.14, 'sine', 0.07);
+  showMenu('MOONMOTH ATLAS',
+    'Twenty-five painted plates were printed twice — and the second printing went quietly wrong. ' +
+    'Find every misprint before the mothlight fades.', 'Open the atlas',
+    save.best ? `Best score ${save.best.toLocaleString('en-US')}` : '');
+}
+$('title-open').addEventListener('click', openAtlas);
 $('ov-main').addEventListener('click', () => {
   const keep = G.mode === 'menu' && G.score > 0 &&
     PLATES.some((_, i) => save.done[i]) && !PLATES.every((_, i) => save.done[i]);
@@ -388,6 +397,10 @@ addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   if (key === 'm') { save.muted = !save.muted; store.write(save);
     toast(save.muted ? 'Sound off' : 'Sound on'); return; }
+  if (G.mode === 'title') {
+    if (key === 'enter' || key === ' ') { event.preventDefault(); openAtlas(); }
+    return;
+  }
   if (G.mode !== 'play') {
     if (key.startsWith('arrow')) {
       event.preventDefault();
@@ -472,9 +485,6 @@ function stageShot(kind) {
   syncHud(); render(1200);
 }
 const shot = new URLSearchParams(location.search).get('shot');
-if (shot) stageShot(shot);
-else showMenu('MOONMOTH ATLAS',
-  'Twenty-five painted plates were printed twice — and the second printing went quietly wrong. ' +
-  'Find every misprint before the mothlight fades.', 'Open the atlas',
-  save.best ? `Best score ${save.best.toLocaleString('en-US')}` : '');
+if (shot && shot !== 'title') { $('title-screen').classList.add('hidden'); stageShot(shot); }
+else { G.mode = 'title'; syncHud(); render(1200); }
 requestAnimationFrame(loop);
