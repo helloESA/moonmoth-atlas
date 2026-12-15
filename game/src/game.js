@@ -45,6 +45,52 @@ function tone(freq, dur = 0.16, type = 'sine', gain = 0.12, when = 0) {
     osc.start(t); osc.stop(t + dur + 0.02);
   } catch {}
 }
+
+/* Ambient score: a written note sequence (MIDI-style) synthesised live with
+   WebAudio oscillators — no audio file, no network. Starts on the player's
+   first interaction (browser autoplay rule) and loops under menu + play. */
+let musicGain = null, musicTimer = null, musicBar = 0, musicNext = 0;
+const MUSIC_CHORDS = [ // Cmaj7 · Am7 · Fmaj7 · G6 (frequencies, Hz)
+  [261.63, 329.63, 392.00, 493.88],
+  [220.00, 261.63, 329.63, 392.00],
+  [174.61, 220.00, 261.63, 329.63],
+  [196.00, 246.94, 293.66, 392.00],
+];
+function musicNote(freq, at, dur, gain, type = 'sine') {
+  const osc = audio.createOscillator(), g = audio.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(gain, at + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g).connect(musicGain);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+function scheduleMusic() {
+  while (musicNext < audio.currentTime + 1.2) {
+    const chord = MUSIC_CHORDS[musicBar % MUSIC_CHORDS.length];
+    const bar = 4.8; // seconds per chord, slow music-box pace
+    chord.forEach((f) => musicNote(f / 2, musicNext, bar, 0.016, 'triangle')); // soft pad
+    [0, 1, 2, 3, 2, 1, 3, 2].forEach((idx, i) => { // arpeggio, one octave up
+      musicNote(chord[idx] * 2, musicNext + i * (bar / 8), 1.6, 0.035);
+      musicNote(chord[idx] * 4, musicNext + i * (bar / 8), 0.9, 0.008); // music-box shimmer
+    });
+    musicNext += bar; musicBar += 1;
+  }
+}
+function startMusic() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    if (musicTimer) return;
+    musicGain = audio.createGain();
+    musicGain.gain.value = save.muted ? 0 : 1;
+    musicGain.connect(audio.destination);
+    musicNext = audio.currentTime + 0.1;
+    scheduleMusic();
+    musicTimer = setInterval(scheduleMusic, 500);
+  } catch {}
+}
+
 const sndFind = (streak) => { tone(660 + streak * 60, 0.18); tone(990 + streak * 60, 0.24, 'sine', 0.1, 0.07); };
 const sndMiss = () => tone(170, 0.22, 'triangle', 0.1);
 const sndStamp = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'sine', 0.1, i * 0.08));
@@ -376,6 +422,7 @@ for (const btn of $('difficulty').querySelectorAll('button')) {
 }
 function openAtlas() {
   $('title-screen').classList.add('hidden');
+  startMusic();
   tone(880, 0.14, 'sine', 0.07);
   showMenu('MOONMOTH ATLAS',
     'Twenty-five painted plates were printed twice — and the second printing went quietly wrong. ' +
@@ -396,6 +443,7 @@ foldBtn.addEventListener('pointerleave', () => setFold(false));
 addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   if (key === 'm') { save.muted = !save.muted; store.write(save);
+    if (musicGain) musicGain.gain.value = save.muted ? 0 : 1;
     toast(save.muted ? 'Sound off' : 'Sound on'); return; }
   if (G.mode === 'title') {
     if (key === 'enter' || key === ' ') { event.preventDefault(); openAtlas(); }
