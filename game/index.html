@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOONMOTH ATLAS — Spot the Misprints</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app" aria-label="Moonmoth Atlas spot the difference game">
+  <header id="topbar">
+    <div id="brand">
+      <h1>MOONMOTH <span>ATLAS</span></h1>
+      <p id="plate-label">Plate 1 of 8 · The Clockwork Conservatory</p>
+    </div>
+    <div id="pills" aria-live="polite">
+      <span class="pill hot" id="pill-found">Found 0 / 9</span>
+      <span class="pill pink" id="pill-left">9 still hiding</span>
+      <span class="pill" id="pill-time">02:30</span>
+      <span class="pill" id="pill-streak">Streak ×0</span>
+      <span class="pill" id="pill-score">0</span>
+    </div>
+  </header>
+
+  <section id="stage">
+    <div class="plate-wrap" id="wrap-a">
+      <canvas id="plate-a" width="574" height="548" aria-label="Plate A"></canvas>
+      <span class="plate-tag">PLATE A</span>
+      <canvas id="fold-canvas" width="574" height="548" aria-hidden="true"></canvas>
+    </div>
+    <div class="plate-wrap" id="wrap-b">
+      <canvas id="plate-b" width="574" height="548" aria-label="Plate B"></canvas>
+      <span class="plate-tag">PLATE B</span>
+    </div>
+
+    <div id="overlay">
+      <div id="overlay-card">
+        <p id="ov-kicker">A spot-the-difference atlas</p>
+        <h2 id="ov-title">MOONMOTH ATLAS</h2>
+        <p id="ov-text">Eight painted plates were printed twice — and the second printing went quietly wrong.
+        Find every misprint before the mothlight fades.</p>
+        <div id="ov-stats"></div>
+        <div id="difficulty" role="group" aria-label="Difficulty">
+          <button type="button" data-diff="cozy">Cozy<small>more time · 4 hints</small></button>
+          <button type="button" data-diff="standard" class="sel">Standard<small>balanced · 3 hints</small></button>
+          <button type="button" data-diff="master">Master<small>swift · 2 hints</small></button>
+        </div>
+        <div id="plate-grid" aria-label="Choose a plate"></div>
+        <button type="button" id="ov-main">Open the atlas</button>
+        <p id="ov-keys">Click either plate · Arrows + Enter · H mothlight · hold F to fold · P pause · M mute</p>
+      </div>
+    </div>
+
+    <div id="toast" aria-live="polite"></div>
+    <div id="rotate"><p>Turn your device sideways —<br>the plates sit side by side.</p></div>
+  </section>
+
+  <footer id="bottombar">
+    <div id="stamps">
+      <b>Misprint stamps — collect one of each for +15s</b>
+      <div id="stamp-row"></div>
+    </div>
+    <div id="actions">
+      <button type="button" id="btn-hint">Mothlight hint<small id="hint-sub">3 left · moth circles the area</small></button>
+      <button type="button" id="btn-fold" class="alt">Fold the plate<small>hold F · overlay both plates</small></button>
+      <button type="button" id="btn-menu" class="ghost">Atlas<small>plates &amp; difficulty</small></button>
+    </div>
+  </footer>
+
+  <div id="footline">
+    <span>8 painted plates · 76 misprints · 6 misprint types · 3 difficulties</span>
+    <span id="dots" aria-hidden="true"></span>
+    <span>Click either plate · arrows + Enter · H hint · F fold</span>
+  </div>
+</main>
+<script src="src/plates.js"></script>
+<script src="src/painter.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>

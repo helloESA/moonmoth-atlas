@@ -1,0 +1,141 @@
+'use strict';
+/* MOONMOTH ATLAS — the eight painted plates and their 76 misprints.
+   A prop is [kind, x, y, size, colour]. A misprint is [propIndex, type, arg]:
+   missing | extra | recolored(colour) | moved([dx,dy]) | resized(scale) | mirrored. */
+const MISPRINT_TYPES = ['missing', 'recolored', 'moved', 'mirrored', 'resized', 'extra'];
+const TYPE_LABEL = { missing: 'Missing', recolored: 'Recolored', moved: 'Moved',
+  mirrored: 'Mirrored', resized: 'Resized', extra: 'Extra' };
+
+const PLATES = [
+{ name: 'The Observatory Roof', back: 'roof',
+  sky: ['#141b3d', '#2e3a6e', '#7a5a8e'], ground: '#2b2340', ground2: '#1c1630', frame: '#cbbcf2',
+  props: [
+    ['moon', 96, 96, 0.85, '#ffe9b8'], ['telescope', 300, 400, 1.15, '#c98d3e'],
+    ['chart', 470, 210, 1.0, '#f3e2bb'], ['owl', 492, 420, 0.95, '#8a5a2b'],
+    ['globe', 140, 452, 1.0, '#2e7d7b'], ['comet', 392, 110, 1.0, '#aee9ec'],
+    ['cat', 210, 506, 0.85, '#24183f'], ['books', 420, 492, 0.9, '#5b3a8e'],
+    ['starlamp', 66, 300, 0.9, '#ffcf5c'], ['chair', 520, 500, 0.9, '#6b4226'],
+    ['moth', 250, 180, 0.9, '#f2c14e'], ['crystal', 352, 512, 0.8, '#ff9ec7'],
+    ['butterfly', 160, 220, 0.75, '#7fd4d9'], ['teapot', 452, 452, 0.7, '#2e7d7b'],
+  ],
+  diffs: [
+    [5, 'missing'], [2, 'recolored', '#ffd3e4'], [1, 'mirrored'], [11, 'extra'],
+    [4, 'moved', [-30, 10]], [3, 'resized', 1.3], [0, 'recolored', '#ffb3d1'],
+    [8, 'missing'], [10, 'moved', [34, 22]],
+  ] },
+{ name: 'The Snowbound Station', back: 'station',
+  sky: ['#24304f', '#4a5a8e', '#c9a0b8'], ground: '#dfe9f5', ground2: '#b9cbe4', frame: '#8a5a2b',
+  props: [
+    ['train', 287, 392, 1.25, '#b33a48'], ['tower', 92, 300, 1.1, '#6b4226'],
+    ['snowman', 470, 452, 1.0, '#ffffff'], ['pine', 180, 330, 1.0, '#2c5a3a'],
+    ['pine', 520, 320, 0.9, '#2c5a3a'], ['sign', 392, 300, 0.9, '#f3e2bb'],
+    ['suitcase', 150, 500, 0.9, '#c98d3e'], ['gift', 330, 506, 0.85, '#d96f9e'],
+    ['moon', 492, 92, 0.8, '#ffe9b8'], ['owl', 92, 150, 0.8, '#5b4570'],
+    ['cat', 240, 512, 0.8, '#3a2450'], ['starlamp', 452, 210, 0.85, '#ffcf5c'],
+    ['bench', 420, 512, 0.9, '#6b4226'], ['moth', 300, 170, 0.85, '#f2c14e'],
+  ],
+  diffs: [
+    [2, 'missing'], [0, 'recolored', '#2e7d7b'], [5, 'mirrored'], [7, 'extra'],
+    [6, 'moved', [36, -6]], [3, 'resized', 1.35], [1, 'recolored', '#5b3a8e'],
+    [11, 'missing'], [13, 'moved', [-38, 26]], [8, 'resized', 0.72],
+  ] },
+{ name: 'The Clockwork Conservatory', back: 'dome',
+  sky: ['#2e2158', '#5b3a7d', '#c96f4a'], ground: '#23402f', ground2: '#17301f', frame: '#e8c987',
+  props: [
+    ['moon', 452, 104, 1.0, '#ffe9b8'], ['gear', 128, 252, 1.0, '#c98d3e'],
+    ['fountain', 287, 428, 1.0, '#a58cc4'], ['table', 456, 452, 1.0, '#6b4226'],
+    ['flowers', 118, 380, 1.0, '#ff8fb8'], ['moth', 343, 212, 1.0, '#f2c14e'],
+    ['teapot', 511, 434, 0.8, '#d96f9e'], ['plant', 66, 452, 1.0, '#3f7d4e'],
+    ['crystal', 196, 486, 0.9, '#7fd4d9'], ['cat', 372, 500, 0.9, '#3a2450'],
+    ['books', 428, 430, 0.9, '#b33a48'], ['butterfly', 238, 150, 0.8, '#ff9ec7'],
+    ['can', 170, 512, 0.8, '#2e7d7b'], ['starlamp', 512, 262, 0.9, '#ffcf5c'],
+    ['owl', 84, 150, 0.85, '#8a5a2b'], ['mushroom', 330, 516, 0.8, '#b33a48'],
+  ],
+  diffs: [
+    [0, 'missing'], [4, 'recolored', '#8e6fd8'], [5, 'mirrored'], [6, 'extra'],
+    [1, 'moved', [26, -18]], [2, 'resized', 0.78], [10, 'recolored', '#e0a83c'],
+    [13, 'missing'], [9, 'mirrored'],
+  ] },
+{ name: 'The Coral Library', back: 'sea',
+  sky: ['#0d3550', '#17617d', '#3fa8a0'], ground: '#0f4a52', ground2: '#09333d', frame: '#ffd9a8',
+  props: [
+    ['bookcase', 120, 360, 1.15, '#6b4226'], ['turtle', 330, 452, 1.1, '#3f9d6e'],
+    ['coral', 480, 470, 1.1, '#ff8f7a'], ['fish', 250, 180, 0.95, '#f5a83d'],
+    ['fish', 430, 140, 0.8, '#ff9ec7'], ['jellyfish', 520, 240, 0.95, '#c9a0ff'],
+    ['shell', 220, 506, 0.9, '#ffd3e4'], ['pearl', 420, 512, 0.85, '#fff3d6'],
+    ['anchor', 70, 500, 0.9, '#8a97a8'], ['books', 300, 330, 0.9, '#b33a48'],
+    ['cat', 170, 500, 0.8, '#17301f'], ['starlamp', 360, 250, 0.85, '#ffcf5c'],
+    ['moth', 150, 150, 0.8, '#aee9ec'], ['crystal', 500, 380, 0.8, '#7fd4d9'],
+  ],
+  diffs: [
+    [5, 'missing'], [3, 'recolored', '#7fd4d9'], [1, 'mirrored'], [7, 'extra'],
+    [4, 'moved', [-40, 30]], [2, 'resized', 0.74], [9, 'recolored', '#2e7d7b'],
+    [11, 'missing'], [12, 'moved', [44, 18]], [6, 'resized', 1.4],
+  ] },
+{ name: 'The Desert Caravan Camp', back: 'desert',
+  sky: ['#3a2450', '#a34a6e', '#f5a83d'], ground: '#e0a83c', ground2: '#c9853a', frame: '#ffe9b8',
+  props: [
+    ['tent', 150, 420, 1.15, '#b33a48'], ['camel', 400, 440, 1.15, '#c98d3e'],
+    ['sun', 492, 110, 1.0, '#ffcf5c'], ['cactus', 80, 470, 1.0, '#2c7d4e'],
+    ['palm', 520, 360, 1.05, '#2c7d4e'], ['jar', 280, 500, 0.9, '#8a5a2b'],
+    ['rug', 330, 520, 1.0, '#5b3a8e'], ['pot', 220, 512, 0.8, '#d96f4a'],
+    ['kite', 300, 150, 0.9, '#ff9ec7'], ['cat', 470, 516, 0.8, '#3a2450'],
+    ['starlamp', 110, 250, 0.85, '#ffcf5c'], ['moth', 210, 200, 0.85, '#f2c14e'],
+    ['crystal', 500, 500, 0.75, '#7fd4d9'], ['books', 360, 340, 0.8, '#2e7d7b'],
+  ],
+  diffs: [
+    [8, 'missing'], [0, 'recolored', '#2e7d7b'], [1, 'mirrored'], [12, 'extra'],
+    [5, 'moved', [38, -14]], [3, 'resized', 1.38], [2, 'recolored', '#ff8f7a'],
+    [10, 'missing'], [11, 'moved', [-42, 30]],
+  ] },
+{ name: 'The Rainy Rooftop Garden', back: 'rain',
+  sky: ['#2b3350', '#54648e', '#9db4cc'], ground: '#3d4a5e', ground2: '#2b3648', frame: '#ffd9a8',
+  props: [
+    ['umbrella', 180, 330, 1.15, '#d96f9e'], ['flowers', 420, 440, 1.05, '#ffb3d1'],
+    ['chimney', 500, 330, 1.0, '#8a4a3a'], ['shirt', 320, 220, 0.95, '#7fd4d9'],
+    ['bird', 110, 180, 0.9, '#f5a83d'], ['can', 300, 500, 0.9, '#2e7d7b'],
+    ['bucket', 480, 510, 0.85, '#c98d3e'], ['cat', 220, 506, 0.85, '#24183f'],
+    ['plant', 90, 470, 1.0, '#3f7d4e'], ['kite', 460, 140, 0.85, '#ffcf5c'],
+    ['moon', 90, 90, 0.75, '#e8eef7'], ['moth', 370, 300, 0.85, '#f2c14e'],
+    ['mushroom', 150, 520, 0.8, '#b33a48'], ['teapot', 380, 512, 0.75, '#5b3a8e'],
+  ],
+  diffs: [
+    [4, 'missing'], [0, 'recolored', '#5b3a8e'], [3, 'mirrored'], [12, 'extra'],
+    [5, 'moved', [-36, -10]], [1, 'resized', 0.76], [9, 'recolored', '#ff8f7a'],
+    [10, 'missing'], [11, 'moved', [40, 24]], [2, 'resized', 1.3],
+  ] },
+{ name: 'The Volcano Bakery', back: 'volcano',
+  sky: ['#33182e', '#7d3350', '#e07840'], ground: '#4a2c33', ground2: '#331d24', frame: '#ffcf5c',
+  props: [
+    ['house', 170, 420, 1.15, '#f3e2bb'], ['oven', 420, 450, 1.05, '#8a4a3a'],
+    ['cupcake', 300, 500, 0.95, '#ff9ec7'], ['bread', 500, 500, 0.9, '#e0a83c'],
+    ['wheat', 80, 480, 1.0, '#f2c14e'], ['pin', 350, 360, 0.9, '#c98d3e'],
+    ['cat', 250, 516, 0.8, '#24183f'], ['moon', 500, 100, 0.8, '#ffe9b8'],
+    ['starlamp', 110, 250, 0.85, '#ffcf5c'], ['moth', 330, 200, 0.85, '#f7d98a'],
+    ['jar', 470, 350, 0.8, '#2e7d7b'], ['books', 230, 330, 0.8, '#b33a48'],
+    ['crystal', 140, 520, 0.75, '#ff8f7a'], ['teapot', 390, 512, 0.75, '#d96f9e'],
+  ],
+  diffs: [
+    [8, 'missing'], [2, 'recolored', '#7fd4d9'], [5, 'mirrored'], [12, 'extra'],
+    [3, 'moved', [-38, -16]], [4, 'resized', 1.36], [0, 'recolored', '#ffd3e4'],
+    [9, 'missing'], [10, 'moved', [34, 28]],
+  ] },
+{ name: 'The Underwater Post Office', back: 'deep',
+  sky: ['#0a2a4a', '#14507d', '#2e8e9e'], ground: '#0d3d52', ground2: '#082a3a', frame: '#aee9ec',
+  props: [
+    ['postbox', 150, 440, 1.1, '#b33a48'], ['octopus', 400, 440, 1.15, '#d96f9e'],
+    ['envelope', 290, 220, 0.95, '#f3e2bb'], ['chest', 500, 500, 0.95, '#8a5a2b'],
+    ['seaweed', 80, 470, 1.05, '#2c9d6e'], ['fish', 470, 180, 0.9, '#f5a83d'],
+    ['shell', 260, 510, 0.9, '#ffd3e4'], ['key', 340, 330, 0.85, '#ffcf5c'],
+    ['jellyfish', 120, 200, 0.9, '#aee9ec'], ['cat', 220, 516, 0.75, '#0d2a33'],
+    ['starlamp', 520, 300, 0.85, '#ffcf5c'], ['moth', 380, 130, 0.8, '#f2c14e'],
+    ['pearl', 450, 516, 0.8, '#fff3d6'], ['anchor', 320, 500, 0.85, '#8a97a8'],
+  ],
+  diffs: [
+    [8, 'missing'], [0, 'recolored', '#2e7d7b'], [2, 'mirrored'], [12, 'extra'],
+    [5, 'moved', [-42, 26]], [4, 'resized', 0.74], [1, 'recolored', '#8e6fd8'],
+    [10, 'missing'], [11, 'moved', [38, 30]], [7, 'resized', 1.42],
+  ] },
+];
+
+function countMisprints() { return PLATES.reduce((n, p) => n + p.diffs.length, 0); }
