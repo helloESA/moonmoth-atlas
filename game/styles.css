@@ -1,4 +1,4 @@
-@font-face{font-family:'Fraunces';src:url('fonts/fraunces-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Cinzel Decorative';src:url('fonts/cinzel-decorative-700.ttf') format('truetype');font-weight:700;font-display:swap}
 @font-face{font-family:'Fredoka';src:url('fonts/fredoka-500.woff2') format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:'Nunito';src:url('fonts/nunito-700.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Nunito';src:url('fonts/nunito-900.woff2') format('woff2');font-weight:900;font-display:swap}
@@ -9,7 +9,7 @@ body{font-family:'Fredoka','Trebuchet MS',sans-serif;color:#2b1d3a;
   display:flex;align-items:flex-start;justify-content:center;padding:14px}
 #app{width:min(1240px,100%)}
 #topbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-#brand h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(24px,3.4vw,38px);
+#brand h1{font-family:'Cinzel Decorative',Georgia,serif;font-weight:700;font-size:clamp(24px,3.4vw,38px);
   letter-spacing:.04em;color:#ffe9b8;line-height:1}
 #brand h1 span{color:#ff9ec7}
 #plate-label{color:#d9c9ff;font-family:'Nunito',sans-serif;font-weight:700;font-size:12.5px;
@@ -36,7 +36,7 @@ body{font-family:'Fredoka','Trebuchet MS',sans-serif;color:#2b1d3a;
   max-height:98%;overflow:auto;padding:18px 24px;text-align:center;box-shadow:0 18px 44px rgba(20,10,40,.5)}
 #ov-kicker{font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;letter-spacing:.16em;
   text-transform:uppercase;color:#a63d6e}
-#ov-title{font-family:'Fraunces',Georgia,serif;font-size:clamp(26px,3.6vw,38px);color:#3a2450;margin:2px 0 5px}
+#ov-title{font-family:'Cinzel Decorative',Georgia,serif;font-size:clamp(26px,3.6vw,38px);color:#3a2450;margin:2px 0 5px}
 #ov-text{font-family:'Nunito',sans-serif;font-weight:700;font-size:13.5px;line-height:1.35;color:#5b4570;max-width:760px;margin:0 auto}
 #ov-stats{font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;color:#7a5518;margin-top:6px;min-height:16px}
 #difficulty{display:flex;gap:8px;justify-content:center;margin:8px 0 2px;flex-wrap:wrap}
