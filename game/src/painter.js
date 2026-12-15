@@ -1,8 +1,20 @@
 'use strict';
-/* MOONMOTH ATLAS — painterly canvas renderer. Every plate is painted from
-   code: seeded brush strokes, rim light and paper grain, identical on both
-   plates except where a misprint bends one prop. */
+/* MOONMOTH ATLAS — painterly canvas renderer. Generated plate backgrounds
+   sit under code-painted props, identical on both plates except where a
+   misprint bends one prop; plates without a background fall back to the
+   seeded brush-stroke backdrop below. */
 const PW = 574, PH = 548;
+const bgCache = new Map();
+function plateBackground(plate) {
+  if (!plate.bg) return null;
+  if (!bgCache.has(plate.bg)) {
+    const img = new Image();
+    img.src = plate.bg;
+    bgCache.set(plate.bg, img);
+  }
+  const img = bgCache.get(plate.bg);
+  return img.complete && img.naturalWidth ? img : null;
+}
 
 function seeded(seed) {
   let s = seed >>> 0;
@@ -391,6 +403,29 @@ const PROP_PAINTERS = {
   key(ctx, c) { ARC(ctx, -30, 0, 24, 0, 7, c, 11); LN(ctx, -8, 0, 58, 0, c, 11);
     LN(ctx, 38, 0, 38, 24, c, 10); LN(ctx, 58, 0, 58, 32, c, 10);
     C(ctx, -30, 0, 7, shade(c, -52)); },
+  whale(ctx, c) { E(ctx, -6, 0, 86, 40, c); E(ctx, -6, 16, 70, 24, shade(c, 42));
+    TRI(ctx, 66, -6, 112, -44, 104, 4, c); TRI(ctx, 66, 10, 108, 38, 92, 2, shade(c, -24));
+    C(ctx, -58, -8, 7, '#24183f'); ARC(ctx, -74, 8, 16, 0.2, 2.4, '#24183f', 5);
+    TRI(ctx, -16, 30, 16, 62, 30, 24, shade(c, -18));
+    for (const [x, y] of [[-38, -34], [-8, -44], [22, -36]]) C(ctx, x, y, 5, '#d9f6f7'); },
+  crane(ctx, c) { TRI(ctx, -58, 26, 6, -8, 34, 30, c); TRI(ctx, 6, -8, -34, -58, 30, -30, shade(c, 26));
+    TRI(ctx, 6, -8, 74, -34, 34, 30, shade(c, -16)); TRI(ctx, 34, 30, 78, 44, 20, 44, shade(c, -30));
+    LN(ctx, -58, 26, -88, 44, shade(c, -24), 7); C(ctx, 66, -30, 5, '#b33a48'); },
+  lighthouse(ctx, c) { TRI(ctx, -34, 96, -20, -52, 20, -52, c); TRI(ctx, 34, 96, 20, -52, -20, -52, shade(c, -20));
+    R(ctx, -27, -18, 54, 22, '#b33a48', 3); R(ctx, -31, 34, 62, 22, '#b33a48', 3);
+    R(ctx, -24, -84, 48, 34, '#3a2450', 5); C(ctx, 0, -67, 13, '#ffcf5c');
+    TRI(ctx, -30, -84, 0, -112, 30, -84, '#5b3a8e'); R(ctx, -10, 58, 20, 38, '#3a2450', 8); },
+  beehive(ctx, c) { E(ctx, 0, -38, 34, 26, c); E(ctx, 0, -6, 48, 30, shade(c, -12));
+    E(ctx, 0, 30, 56, 32, shade(c, -24)); E(ctx, 0, 64, 46, 26, shade(c, -36));
+    E(ctx, 0, 34, 15, 19, '#5b3a17'); LN(ctx, 0, -78, 0, -58, '#5b3a17', 8);
+    for (const [x, y] of [[-72, -30], [74, -12], [58, -58]]) {
+      E(ctx, x, y, 13, 9, '#ffcf5c'); E(ctx, x - 4, y - 13, 12, 6, 'rgba(217,246,247,.85)', -0.5); } },
+  waterfall(ctx, c) { R(ctx, -58, -96, 116, 30, shade(c, -34), 8);
+    for (let i = -2; i <= 2; i++) { ctx.strokeStyle = i % 2 ? '#aee9ec' : c; ctx.lineWidth = 17;
+      ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(i * 21, -78);
+      ctx.quadraticCurveTo(i * 25, 0, i * 19, 78); ctx.stroke(); }
+    E(ctx, 0, 88, 78, 18, '#d9f6f7'); E(ctx, 0, 84, 52, 12, '#7fd4d9');
+    for (const [x, y] of [[-52, 58], [48, 48], [0, 30]]) C(ctx, x, y, 6, '#ffffff'); },
 };
 
 function propState(plate, side, index) {
@@ -416,7 +451,9 @@ function diffCentre(plate, diff) {
 function drawPlate(ctx, plate, side, seed) {
   ctx.save();
   ctx.beginPath(); ctx.roundRect(0, 0, PW, PH, 10); ctx.clip();
-  drawBackdrop(ctx, plate, seed);
+  const bg = plateBackground(plate);
+  if (bg) ctx.drawImage(bg, 0, 0, PW, PH);
+  else drawBackdrop(ctx, plate, seed);
   const rnd = seeded(seed + 99);
   plate.props.forEach((prop, i) => {
     const st = propState(plate, side, i);

@@ -11,7 +11,7 @@
   <header id="topbar">
     <div id="brand">
       <h1>MOONMOTH <span>ATLAS</span></h1>
-      <p id="plate-label">Plate 1 of 8 · The Clockwork Conservatory</p>
+      <p id="plate-label">Plate 1 of 25 · The Observatory Roof</p>
     </div>
     <div id="pills" aria-live="polite">
       <span class="pill hot" id="pill-found">Found 0 / 9</span>
@@ -37,7 +37,7 @@
       <div id="overlay-card">
         <p id="ov-kicker">A spot-the-difference atlas</p>
         <h2 id="ov-title">MOONMOTH ATLAS</h2>
-        <p id="ov-text">Eight painted plates were printed twice — and the second printing went quietly wrong.
+        <p id="ov-text">Twenty-five painted plates were printed twice — and the second printing went quietly wrong.
         Find every misprint before the mothlight fades.</p>
         <div id="ov-stats"></div>
         <div id="difficulty" role="group" aria-label="Difficulty">
@@ -45,9 +45,14 @@
           <button type="button" data-diff="standard" class="sel">Standard<small>balanced · 3 hints</small></button>
           <button type="button" data-diff="master">Master<small>swift · 2 hints</small></button>
         </div>
+        <div id="atlas-tools">
+          <div id="chapter-tabs" role="group" aria-label="Atlas chapters"></div>
+          <p id="atlas-progress"></p>
+        </div>
         <div id="plate-grid" aria-label="Choose a plate"></div>
+        <p id="selected-plate"></p>
         <button type="button" id="ov-main">Open the atlas</button>
-        <p id="ov-keys">Click either plate · Arrows + Enter · H mothlight · hold F to fold · P pause · M mute</p>
+        <p id="ov-keys">Choose a plate · arrows move · Enter plays · H mothlight · hold F to fold · P pause · M mute</p>
       </div>
     </div>
 
@@ -68,7 +73,7 @@
   </footer>
 
   <div id="footline">
-    <span>8 painted plates · 76 misprints · 6 misprint types · 3 difficulties</span>
+    <span>25 painted plates · 240 misprints · 6 misprint types · 3 difficulties</span>
     <span id="dots" aria-hidden="true"></span>
     <span>Click either plate · arrows + Enter · H hint · F fold</span>
   </div>

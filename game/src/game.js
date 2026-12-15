@@ -20,7 +20,7 @@ const store = {
 const save = Object.assign({ done: {}, best: 0, muted: false }, store.read());
 
 const G = {
-  mode: 'menu', plateIndex: 0, difficulty: 'standard',
+  mode: 'menu', plateIndex: 0, selectedPlate: 0, menuChapter: 'all', difficulty: 'standard',
   found: new Set(), stamps: new Set(), stampBonusGiven: false,
   timeLeft: 150, hints: 3, score: 0, streak: 0, misses: 0,
   hintUntil: 0, hintDiff: -1, folding: false, paused: false,
@@ -147,7 +147,7 @@ const fmtTime = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0
   `${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 function syncHud() {
   const total = plate().diffs.length, found = G.found.size;
-  $('plate-label').textContent = `Plate ${G.plateIndex + 1} of 8 · ${plate().name}`;
+  $('plate-label').textContent = `Plate ${G.plateIndex + 1} of ${PLATES.length} · ${plate().name}`;
   $('pill-found').textContent = `Found ${found} / ${total}`;
   $('pill-left').textContent = `${total - found} still hiding`;
   $('pill-time').textContent = fmtTime(G.timeLeft);
@@ -187,22 +187,67 @@ function showMenu(title, text, mainLabel, stats = '') {
   $('stage').classList.remove('folding');
   $('ov-title').textContent = title;
   $('ov-text').textContent = text;
-  $('ov-main').textContent = mainLabel;
   $('ov-stats').textContent = stats;
-  buildPlateGrid();
+  G.selectedPlate = G.plateIndex;
+  buildPlateGrid(mainLabel);
   $('overlay').classList.remove('hidden');
   syncHud(); render();
 }
-function buildPlateGrid() {
+const CHAPTERS = ['First Printing', 'Misprinted Margins', 'Gilded Errors',
+  'Hidden Plates', 'Moonmoth Finale'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+function chapterOf(i) { return Math.floor(i / 5); }
+function selectPlate(i, mainLabel) {
+  G.selectedPlate = Math.max(0, Math.min(PLATES.length - 1, i));
+  buildPlateGrid(mainLabel);
+  const btn = $('plate-grid').querySelector(`[data-plate="${G.selectedPlate}"]`);
+  if (btn) btn.scrollIntoView({ block: 'nearest' });
+}
+function buildPlateGrid(mainLabel) {
+  const chapters = Math.ceil(PLATES.length / 5);
+  $('chapter-tabs').innerHTML =
+    `<button type="button" data-chapter="all" class="${G.menuChapter === 'all' ? 'sel' : ''}">All plates</button>` +
+    Array.from({ length: chapters }, (_, c) =>
+      `<button type="button" data-chapter="${c}" class="${G.menuChapter === c ? 'sel' : ''}" ` +
+      `title="${CHAPTERS[c] || ''}">Chapter ${ROMAN[c] || c + 1}</button>`).join('');
+  for (const btn of $('chapter-tabs').querySelectorAll('button')) {
+    btn.addEventListener('click', () => {
+      G.menuChapter = btn.dataset.chapter === 'all' ? 'all' : Number(btn.dataset.chapter);
+      if (G.menuChapter !== 'all' && chapterOf(G.selectedPlate) !== G.menuChapter)
+        G.selectedPlate = G.menuChapter * 5;
+      tone(660, 0.08, 'sine', 0.05);
+      buildPlateGrid(mainLabel);
+    });
+  }
+  const donePlates = PLATES.filter((_, i) => save.done[i]).length;
+  const doneMisprints = PLATES.reduce((n, p, i) => n + (save.done[i] ? p.diffs.length : 0), 0);
+  $('atlas-progress').textContent =
+    `${donePlates} / ${PLATES.length} plates corrected · ${doneMisprints} / ${countMisprints()} misprints`;
   $('plate-grid').innerHTML = PLATES.map((p, i) => {
-    const done = save.done[i];
-    return `<button type="button" data-plate="${i}" class="${done ? 'done' : ''}">` +
-      `${i + 1}. ${p.name.replace('The ', '')}<small>${p.diffs.length} misprints` +
-      `${done ? ` · ${'★'.repeat(done)}` : ''}</small></button>`;
+    if (G.menuChapter !== 'all' && chapterOf(i) !== G.menuChapter) return '';
+    const done = save.done[i] || 0;
+    const bg = p.bg ? `background-image:linear-gradient(180deg,rgba(35,20,61,.05),rgba(35,20,61,.28)),url('${p.bg}')`
+      : `background-image:linear-gradient(160deg,${p.sky[0]},${p.sky[1]} 55%,${p.sky[2]})`;
+    return `<button type="button" data-plate="${i}" style="${bg}" ` +
+      `class="${done ? 'done' : ''} ${i === G.selectedPlate ? 'sel' : ''}" ` +
+      `aria-pressed="${i === G.selectedPlate}" aria-label="Plate ${i + 1}: ${p.name}">` +
+      `<span class="plate-num">${String(i + 1).padStart(2, '0')}</span>` +
+      `<span class="plate-stars">${done ? '★'.repeat(done) : ''}</span>` +
+      `<span class="plate-name">${p.name.replace('The ', '')}</span>` +
+      `<small>${p.diffs.length} misprints${done ? ' · corrected' : ''}</small></button>`;
   }).join('');
   for (const btn of $('plate-grid').querySelectorAll('button')) {
-    btn.addEventListener('click', () => startPlate(Number(btn.dataset.plate)));
+    btn.addEventListener('click', () => { tone(740, 0.08, 'sine', 0.05);
+      selectPlate(Number(btn.dataset.plate), mainLabel); });
+    btn.addEventListener('dblclick', () => startPlate(Number(btn.dataset.plate)));
   }
+  const sel = PLATES[G.selectedPlate], stars = save.done[G.selectedPlate] || 0;
+  $('selected-plate').textContent =
+    `Chapter ${ROMAN[chapterOf(G.selectedPlate)]} · ${CHAPTERS[chapterOf(G.selectedPlate)]} — ` +
+    `Plate ${G.selectedPlate + 1}: ${sel.name} · ${sel.diffs.length} misprints` +
+    (stars ? ` · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` : ' · not corrected yet');
+  $('ov-main').textContent = mainLabel && !/^(Open the atlas|Play again)$/.test(mainLabel)
+    ? mainLabel : `Play Plate ${G.selectedPlate + 1} · ${sel.name.replace('The ', '')}`;
 }
 function plateComplete() {
   const total = plate().diffs.length;
@@ -216,18 +261,19 @@ function plateComplete() {
   const allDone = PLATES.every((_, i) => save.done[i]);
   const next = PLATES.findIndex((_, i) => !save.done[i]);
   if (allDone) {
+    G.plateIndex = 0;
     showMenu('THE ATLAS IS WHOLE',
-      `All 8 plates corrected, all ${countMisprints()} misprints found. ` +
+      `All ${PLATES.length} plates corrected, all ${countMisprints()} misprints found. ` +
       'The moonmoth folds her wings over a perfect printing.',
       'Play again', `Score ${G.score.toLocaleString('en-US')} · best ${save.best.toLocaleString('en-US')}`);
-    G.plateIndex = 0;
   } else {
+    const doneName = plate().name;
+    G.plateIndex = next;
     showMenu('PLATE CORRECTED',
-      `${plate().name} is true again — ${total} misprints, ${G.misses} wrong marks, ` +
+      `${doneName} is true again — ${total} misprints, ${G.misses} wrong marks, ` +
       `+${timeBonus} time bonus.`,
       `Next: Plate ${next + 1}`,
       `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · score ${G.score.toLocaleString('en-US')}`);
-    G.plateIndex = next;
   }
   syncHud();
 }
@@ -316,7 +362,7 @@ for (const [canvas, side] of [[canvasA, 'a'], [canvasB, 'b']]) {
 }
 $('btn-hint').addEventListener('click', useHint);
 $('btn-menu').addEventListener('click', () => showMenu('MOONMOTH ATLAS',
-  'Eight painted plates, printed twice — the second printing went quietly wrong. ' +
+  'Twenty-five painted plates, printed twice — the second printing went quietly wrong. ' +
   'Pick a plate, or open the atlas from the first page.',
   'Open the atlas',
   save.best ? `Best score ${save.best.toLocaleString('en-US')}` : ''));
@@ -331,7 +377,7 @@ for (const btn of $('difficulty').querySelectorAll('button')) {
 $('ov-main').addEventListener('click', () => {
   const keep = G.mode === 'menu' && G.score > 0 &&
     PLATES.some((_, i) => save.done[i]) && !PLATES.every((_, i) => save.done[i]);
-  startPlate(G.plateIndex, keep);
+  startPlate(G.selectedPlate, keep);
 });
 const foldBtn = $('btn-fold');
 foldBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setFold(true); });
@@ -343,7 +389,15 @@ addEventListener('keydown', (event) => {
   if (key === 'm') { save.muted = !save.muted; store.write(save);
     toast(save.muted ? 'Sound off' : 'Sound on'); return; }
   if (G.mode !== 'play') {
-    if (key === 'enter' || key === ' ') { event.preventDefault(); $('ov-main').click(); }
+    if (key.startsWith('arrow')) {
+      event.preventDefault();
+      const step = key === 'arrowleft' ? -1 : key === 'arrowright' ? 1
+        : key === 'arrowup' ? -5 : 5;
+      G.menuChapter = 'all';
+      selectPlate(G.selectedPlate + step);
+    } else if (key === 'enter' || key === ' ') {
+      event.preventDefault(); $('ov-main').click();
+    }
     return;
   }
   const step = event.shiftKey ? 42 : 16;
@@ -391,7 +445,7 @@ function loop(t) {
 /* ---------- screenshot staging (?shot=cover|menu|fold|complete) ---------- */
 function stageShot(kind) {
   $('toast').classList.remove('show');
-  if (/^plate[1-8]$/.test(kind)) {
+  if (/^plate([1-9]|1[0-9]|2[0-5])$/.test(kind)) {
     startPlate(Number(kind.slice(5)) - 1);
     G.found = new Set([0, 1, 2]);
     G.stamps = new Set([0, 1, 2].map((i) => plate().diffs[i][1]));
@@ -399,9 +453,9 @@ function stageShot(kind) {
     G.paused = true; $('toast').classList.remove('show'); syncHud(); render(1200); return;
   }
   if (kind === 'menu') { showMenu('MOONMOTH ATLAS',
-    'Eight painted plates were printed twice — and the second printing went quietly wrong. ' +
+    'Twenty-five painted plates were printed twice — and the second printing went quietly wrong. ' +
     'Find every misprint before the mothlight fades.', 'Open the atlas',
-    `8 plates · ${countMisprints()} misprints · 6 misprint types`); return; }
+    `${PLATES.length} plates · ${countMisprints()} misprints · 6 misprint types`); return; }
   startPlate(2);
   G.found = new Set([0, 1, 2, 3]);
   G.stamps = new Set([0, 1, 2, 3].map((i) => plate().diffs[i][1]));
@@ -420,7 +474,7 @@ function stageShot(kind) {
 const shot = new URLSearchParams(location.search).get('shot');
 if (shot) stageShot(shot);
 else showMenu('MOONMOTH ATLAS',
-  'Eight painted plates were printed twice — and the second printing went quietly wrong. ' +
+  'Twenty-five painted plates were printed twice — and the second printing went quietly wrong. ' +
   'Find every misprint before the mothlight fades.', 'Open the atlas',
   save.best ? `Best score ${save.best.toLocaleString('en-US')}` : '');
 requestAnimationFrame(loop);

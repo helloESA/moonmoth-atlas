@@ -1,5 +1,5 @@
 'use strict';
-/* MOONMOTH ATLAS — the eight painted plates and their 76 misprints.
+/* MOONMOTH ATLAS — twenty-five painted plates and their 240 misprints.
    A prop is [kind, x, y, size, colour]. A misprint is [propIndex, type, arg]:
    missing | extra | recolored(colour) | moved([dx,dy]) | resized(scale) | mirrored. */
 const MISPRINT_TYPES = ['missing', 'recolored', 'moved', 'mirrored', 'resized', 'extra'];
@@ -7,7 +7,7 @@ const TYPE_LABEL = { missing: 'Missing', recolored: 'Recolored', moved: 'Moved',
   mirrored: 'Mirrored', resized: 'Resized', extra: 'Extra' };
 
 const PLATES = [
-{ name: 'The Observatory Roof', back: 'roof',
+{ name: 'The Observatory Roof', back: 'roof', bg: 'assets/plate01-observatory-roof-bg.jpg',
   sky: ['#141b3d', '#2e3a6e', '#7a5a8e'], ground: '#2b2340', ground2: '#1c1630', frame: '#cbbcf2',
   props: [
     ['moon', 96, 96, 0.85, '#ffe9b8'], ['telescope', 300, 400, 1.15, '#c98d3e'],
@@ -23,7 +23,7 @@ const PLATES = [
     [4, 'moved', [-30, 10]], [3, 'resized', 1.3], [0, 'recolored', '#ffb3d1'],
     [8, 'missing'], [10, 'moved', [34, 22]],
   ] },
-{ name: 'The Snowbound Station', back: 'station',
+{ name: 'The Snowbound Station', back: 'station', bg: 'assets/plate02-snowbound-station-bg.jpg',
   sky: ['#24304f', '#4a5a8e', '#c9a0b8'], ground: '#dfe9f5', ground2: '#b9cbe4', frame: '#8a5a2b',
   props: [
     ['train', 287, 392, 1.25, '#b33a48'], ['tower', 92, 300, 1.1, '#6b4226'],
@@ -39,7 +39,7 @@ const PLATES = [
     [6, 'moved', [36, -6]], [3, 'resized', 1.35], [1, 'recolored', '#5b3a8e'],
     [11, 'missing'], [13, 'moved', [-38, 26]], [8, 'resized', 0.72],
   ] },
-{ name: 'The Clockwork Conservatory', back: 'dome',
+{ name: 'The Clockwork Conservatory', back: 'dome', bg: 'assets/plate3-conservatory-bg.jpg',
   sky: ['#2e2158', '#5b3a7d', '#c96f4a'], ground: '#23402f', ground2: '#17301f', frame: '#e8c987',
   props: [
     ['moon', 452, 104, 1.0, '#ffe9b8'], ['gear', 128, 252, 1.0, '#c98d3e'],
@@ -56,7 +56,7 @@ const PLATES = [
     [1, 'moved', [26, -18]], [2, 'resized', 0.78], [10, 'recolored', '#e0a83c'],
     [13, 'missing'], [9, 'mirrored'],
   ] },
-{ name: 'The Coral Library', back: 'sea',
+{ name: 'The Coral Library', back: 'sea', bg: 'assets/plate04-coral-library-bg.jpg',
   sky: ['#0d3550', '#17617d', '#3fa8a0'], ground: '#0f4a52', ground2: '#09333d', frame: '#ffd9a8',
   props: [
     ['bookcase', 120, 360, 1.15, '#6b4226'], ['turtle', 330, 452, 1.1, '#3f9d6e'],
@@ -72,7 +72,7 @@ const PLATES = [
     [4, 'moved', [-40, 30]], [2, 'resized', 0.74], [9, 'recolored', '#2e7d7b'],
     [11, 'missing'], [12, 'moved', [44, 18]], [6, 'resized', 1.4],
   ] },
-{ name: 'The Desert Caravan Camp', back: 'desert',
+{ name: 'The Desert Caravan Camp', back: 'desert', bg: 'assets/plate05-desert-caravan-bg.jpg',
   sky: ['#3a2450', '#a34a6e', '#f5a83d'], ground: '#e0a83c', ground2: '#c9853a', frame: '#ffe9b8',
   props: [
     ['tent', 150, 420, 1.15, '#b33a48'], ['camel', 400, 440, 1.15, '#c98d3e'],
@@ -88,7 +88,7 @@ const PLATES = [
     [5, 'moved', [38, -14]], [3, 'resized', 1.38], [2, 'recolored', '#ff8f7a'],
     [10, 'missing'], [11, 'moved', [-42, 30]],
   ] },
-{ name: 'The Rainy Rooftop Garden', back: 'rain',
+{ name: 'The Rainy Rooftop Garden', back: 'rain', bg: 'assets/plate06-rainy-rooftop-garden-bg.jpg',
   sky: ['#2b3350', '#54648e', '#9db4cc'], ground: '#3d4a5e', ground2: '#2b3648', frame: '#ffd9a8',
   props: [
     ['umbrella', 180, 330, 1.15, '#d96f9e'], ['flowers', 420, 440, 1.05, '#ffb3d1'],
@@ -104,7 +104,7 @@ const PLATES = [
     [5, 'moved', [-36, -10]], [1, 'resized', 0.76], [9, 'recolored', '#ff8f7a'],
     [10, 'missing'], [11, 'moved', [40, 24]], [2, 'resized', 1.3],
   ] },
-{ name: 'The Volcano Bakery', back: 'volcano',
+{ name: 'The Volcano Bakery', back: 'volcano', bg: 'assets/plate07-volcano-bakery-bg.jpg',
   sky: ['#33182e', '#7d3350', '#e07840'], ground: '#4a2c33', ground2: '#331d24', frame: '#ffcf5c',
   props: [
     ['house', 170, 420, 1.15, '#f3e2bb'], ['oven', 420, 450, 1.05, '#8a4a3a'],
@@ -120,7 +120,7 @@ const PLATES = [
     [3, 'moved', [-38, -16]], [4, 'resized', 1.36], [0, 'recolored', '#ffd3e4'],
     [9, 'missing'], [10, 'moved', [34, 28]],
   ] },
-{ name: 'The Underwater Post Office', back: 'deep',
+{ name: 'The Underwater Post Office', back: 'deep', bg: 'assets/plate08-underwater-post-office-bg.jpg',
   sky: ['#0a2a4a', '#14507d', '#2e8e9e'], ground: '#0d3d52', ground2: '#082a3a', frame: '#aee9ec',
   props: [
     ['postbox', 150, 440, 1.1, '#b33a48'], ['octopus', 400, 440, 1.15, '#d96f9e'],
@@ -137,5 +137,121 @@ const PLATES = [
     [10, 'missing'], [11, 'moved', [38, 30]], [7, 'resized', 1.42],
   ] },
 ];
+
+/* Plates 9-25: authored themes on a shared slot layout, so every plate keeps
+   fourteen readable props and all six misprint types. */
+const SLOT_LAYOUT = [
+  [88, 118], [202, 92], [318, 126], [434, 94], [512, 156],
+  [104, 258], [228, 232], [352, 262], [478, 246],
+  [86, 402], [196, 442], [316, 408], [436, 448], [518, 392],
+];
+const PROP_COLOURS = ['#ffcf5c', '#d96f9e', '#2e7d7b', '#8e6fd8', '#e0a83c',
+  '#7fd4d9', '#b33a48', '#3f7d4e', '#f3e2bb', '#5b3a8e'];
+const SYMMETRIC = new Set(['moon', 'sun', 'gear', 'crystal', 'pearl', 'starlamp',
+  'jar', 'pot', 'bucket', 'fountain', 'table', 'bookcase', 'house', 'tent',
+  'oven', 'postbox', 'chest', 'beehive', 'lighthouse', 'waterfall', 'mushroom']);
+const BIG_PROPS = new Set(['bookcase', 'train', 'tower', 'house', 'tent',
+  'fountain', 'whale', 'lighthouse', 'waterfall', 'oven']);
+function authoredPlate(name, bg, sky, ground, frame, kinds, diffCount, seed) {
+  const props = kinds.map((kind, i) => {
+    const slot = SLOT_LAYOUT[(i + seed) % SLOT_LAYOUT.length];
+    const jitter = ((seed * 37 + i * 53) % 25) - 12;
+    return [kind, slot[0] + jitter, slot[1] + ((seed * 17 + i * 29) % 21) - 10,
+      BIG_PROPS.has(kind) ? 0.82 : 0.78 + ((i + seed) % 4) * 0.07,
+      PROP_COLOURS[(i * 3 + seed) % PROP_COLOURS.length]];
+  });
+  const order = [0, 3, 5, 7, 9, 11, 13, 2, 10, 6];
+  const types = ['missing', 'recolored', 'mirrored', 'extra', 'moved', 'resized'];
+  const diffs = order.slice(0, diffCount).map((propIndex, i) => {
+    let type = types[(i + seed) % types.length];
+    const kind = kinds[propIndex];
+    if (type === 'mirrored' && SYMMETRIC.has(kind)) type = 'resized';
+    if (type === 'recolored')
+      return [propIndex, type, PROP_COLOURS[(propIndex + seed + 4) % PROP_COLOURS.length]];
+    if (type === 'moved') {
+      const [x, y] = props[propIndex].slice(1, 3);
+      return [propIndex, type, [x < 287 ? 36 : -36, y < 274 ? 26 : -26]];
+    }
+    if (type === 'resized') return [propIndex, type, i % 2 ? 1.34 : 0.74];
+    return [propIndex, type];
+  });
+  if (!diffs.some((d) => d[1] === 'mirrored')) {
+    const counts = {};
+    for (const d of diffs) counts[d[1]] = (counts[d[1]] || 0) + 1;
+    const fix = diffs.find((d) => counts[d[1]] > 1 && !SYMMETRIC.has(kinds[d[0]]));
+    if (fix) { fix[1] = 'mirrored'; delete fix[2]; }
+  }
+  return { name, back: 'painted', bg, sky, ground, ground2: ground, frame, props, diffs };
+}
+PLATES.push(
+  authoredPlate('The Mushroom Village', 'assets/plate09-mushroom-village-bg.jpg',
+    ['#1c1638', '#3a2a63', '#7a4a7e'], '#24351f', '#cbbcf2',
+    ['mushroom', 'house', 'flowers', 'plant', 'moth', 'butterfly', 'cat',
+     'starlamp', 'bench', 'pot', 'jar', 'owl', 'crystal', 'key'], 10, 1),
+  authoredPlate('The Skywhale Harbor', 'assets/plate10-skywhale-harbor-bg.jpg',
+    ['#16224a', '#3a4a8e', '#c97a9e'], '#2b3a63', '#aee9ec',
+    ['whale', 'kite', 'bird', 'anchor', 'chest', 'starlamp', 'moon', 'comet',
+     'fish', 'bucket', 'sign', 'tower', 'cat', 'key'], 9, 2),
+  authoredPlate('The Crystal Cave', 'assets/plate11-crystal-cave-bg.jpg',
+    ['#120f2e', '#2e2358', '#5b3a8e'], '#1c1638', '#aee9ec',
+    ['crystal', 'mushroom', 'pearl', 'key', 'chest', 'owl', 'starlamp',
+     'plant', 'cat', 'jar', 'fountain', 'bench', 'moth', 'crystal'], 10, 3),
+  authoredPlate('The Paper Crane Shrine', 'assets/plate12-paper-crane-shrine-bg.jpg',
+    ['#2a1c44', '#6b3a6e', '#e8a0b8'], '#33241f', '#ffd9a0',
+    ['crane', 'bird', 'kite', 'envelope', 'flowers', 'pine', 'starlamp',
+     'bench', 'cat', 'jar', 'key', 'moth', 'butterfly', 'sign'], 10, 4),
+  authoredPlate('The Aurora Lighthouse', 'assets/plate13-aurora-lighthouse-bg.jpg',
+    ['#0d1b33', '#1f4a5e', '#3f9e8e'], '#16283d', '#aee9ec',
+    ['lighthouse', 'moon', 'comet', 'starlamp', 'anchor', 'chest', 'fish',
+     'bird', 'cat', 'bucket', 'sign', 'tower', 'crystal', 'key'], 9, 5),
+  authoredPlate('The Clockwork Kitchen', 'assets/plate14-clockwork-kitchen-bg.jpg',
+    ['#33200f', '#6b4226', '#c97a4a'], '#402a18', '#ffd9a0',
+    ['gear', 'oven', 'teapot', 'cupcake', 'bread', 'table', 'chair', 'jar',
+     'pot', 'cat', 'key', 'flowers', 'gear', 'moth'], 10, 6),
+  authoredPlate('The Moonlit Vineyard', 'assets/plate15-moonlit-vineyard-bg.jpg',
+    ['#1c1c3d', '#4a3a6e', '#8e6fa8'], '#26351f', '#cbbcf2',
+    ['plant', 'flowers', 'jar', 'bench', 'cat', 'moth', 'butterfly',
+     'starlamp', 'moon', 'pot', 'bucket', 'house', 'owl', 'key'], 9, 7),
+  authoredPlate('The Floating Bookshop', 'assets/plate16-floating-bookshop-bg.jpg',
+    ['#24183f', '#5b3a8e', '#d96f9e'], '#33245c', '#ffd9a0',
+    ['books', 'bookcase', 'kite', 'bird', 'cat', 'chair', 'table', 'starlamp',
+     'globe', 'chart', 'envelope', 'key', 'moth', 'teapot'], 10, 8),
+  authoredPlate('The Sunken Greenhouse', 'assets/plate17-sunken-greenhouse-bg.jpg',
+    ['#0d2a33', '#14505e', '#2e8e7b'], '#0f3329', '#aee9ec',
+    ['plant', 'coral', 'fish', 'jellyfish', 'shell', 'pearl', 'flowers',
+     'seaweed', 'turtle', 'cat', 'starlamp', 'jar', 'crystal', 'moth'], 10, 9),
+  authoredPlate('The Midnight Carnival', 'assets/plate18-midnight-carnival-bg.jpg',
+    ['#1c1038', '#4a2358', '#a63d6e'], '#2b1c44', '#ffcf5c',
+    ['tent', 'kite', 'gift', 'starlamp', 'moon', 'cat', 'bench', 'sign',
+     'cupcake', 'chair', 'table', 'moth', 'butterfly', 'key'], 9, 10),
+  authoredPlate('The Dragonfly Marsh', 'assets/plate19-dragonfly-marsh-bg.jpg',
+    ['#14261f', '#2c5a4a', '#7ab89e'], '#1c3329', '#d9f6c9',
+    ['butterfly', 'plant', 'flowers', 'fish', 'cat', 'fountain', 'bench',
+     'jar', 'moth', 'bird', 'starlamp', 'pot', 'crystal', 'key'], 10, 11),
+  authoredPlate('The Starforge Workshop', 'assets/plate20-starforge-workshop-bg.jpg',
+    ['#241418', '#5e2a1f', '#c96a3a'], '#33201a', '#ffcf5c',
+    ['gear', 'crystal', 'table', 'key', 'chest', 'starlamp', 'oven', 'jar',
+     'cat', 'chart', 'globe', 'moth', 'sign', 'bench'], 9, 12),
+  authoredPlate('The Honeybee Apiary', 'assets/plate21-honeybee-apiary-bg.jpg',
+    ['#2a2410', '#6e5a1f', '#e0b84a'], '#3d3319', '#ffe9b8',
+    ['beehive', 'flowers', 'plant', 'butterfly', 'moth', 'jar', 'pot',
+     'bench', 'cat', 'house', 'starlamp', 'bird', 'bucket', 'key'], 10, 13),
+  authoredPlate('The Frozen Waterfall', 'assets/plate22-frozen-waterfall-bg.jpg',
+    ['#16283d', '#3a5a8e', '#a8c9e8'], '#dfe9f5', '#aee9ec',
+    ['waterfall', 'pine', 'snowman', 'crystal', 'owl', 'bench', 'starlamp',
+     'cat', 'moon', 'comet', 'sign', 'jar', 'moth', 'key'], 10, 14),
+  authoredPlate('The Sandcastle Kingdom', 'assets/plate23-sandcastle-kingdom-bg.jpg',
+    ['#2a2a5e', '#8e5a7e', '#f2b880'], '#e8c98a', '#ffe9b8',
+    ['tent', 'shell', 'bucket', 'anchor', 'fish', 'cat', 'starlamp', 'sign',
+     'chest', 'pearl', 'kite', 'bird', 'moth', 'key'], 9, 15),
+  authoredPlate('The Owl Parliament', 'assets/plate24-owl-parliament-bg.jpg',
+    ['#1c1638', '#3d2a5e', '#7a5a8e'], '#2b2144', '#ffd9a0',
+    ['owl', 'books', 'bookcase', 'chair', 'table', 'chart', 'globe',
+     'starlamp', 'cat', 'key', 'envelope', 'moth', 'teapot', 'crystal'], 10, 16),
+  authoredPlate('The Moonmoth Sanctuary', 'assets/plate25-moonmoth-sanctuary-bg.jpg',
+    ['#120f33', '#3a2a7e', '#d96f9e'], '#24183f', '#ffcf5c',
+    ['moth', 'moon', 'flowers', 'crystal', 'plant', 'butterfly', 'cat',
+     'starlamp', 'fountain', 'bench', 'key', 'jar', 'owl', 'comet'], 10, 17),
+);
 
 function countMisprints() { return PLATES.reduce((n, p) => n + p.diffs.length, 0); }

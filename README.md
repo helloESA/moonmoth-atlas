@@ -7,11 +7,10 @@
 A spot-the-difference atlas for the make.fun bounty
 [Make the best spot the difference game](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400).
 
-Eight painted plates were printed twice — and the second printing went quietly
-wrong. Hunt the **76 misprints** hiding across the Observatory Roof, the
-Snowbound Station, the Clockwork Conservatory, the Coral Library, the Desert
-Caravan Camp, the Rainy Rooftop Garden, the Volcano Bakery and the Underwater
-Post Office.
+Twenty-five painted plates were printed twice — and the second printing went
+quietly wrong. Hunt the **240 misprints** hiding across five chapters, from
+the Observatory Roof and the Clockwork Conservatory to the Skywhale Harbor,
+the Crystal Cave, the Midnight Carnival and the Moonmoth Sanctuary finale.
 
 - **6 misprint types** — Missing, Recolored, Moved, Mirrored, Resized, Extra.
   Collect one stamp of each on a plate for +15 seconds of mothlight.
@@ -21,8 +20,10 @@ Post Office.
   over Plate A and watch the misprints shiver.
 - **3 difficulties**, streaks, star ratings per plate, full keyboard play
   (arrows + Enter, Tab switches plate, H hint, P pause, M mute).
-- Every scene is painted from code on canvas — seeded brush strokes, rim
-  light and paper grain. No images, no network, no build step.
+- **25 plates in 5 chapters** with a thumbnail atlas menu, chapter tabs and
+  per-plate stars; **68 prop kinds** painted on canvas over generated
+  painterly backgrounds, identical on both plates so every difference is a
+  real misprint. No network, no build step.
 
 ## Play
 
